@@ -1,9 +1,10 @@
 from typing import List
+from uuid import UUID
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
 class UserBase(BaseModel):
-    name: str
+    username: str
     email: EmailStr
 
 class UserCreate(UserBase):
@@ -15,11 +16,11 @@ class UserUpdate(BaseModel):
     name: str | None = None
     email: EmailStr | None = None
     password: str | None = None
-    roles: List[str] | None = None
+    # roles: List[str] | None = None
 
 
 class UserResponse(UserBase):
-    id: str
+    id: UUID
     roles: List[str] = Field(default_factory=lambda: ["user"])
 
     model_config = ConfigDict(from_attributes=True)
