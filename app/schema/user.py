@@ -19,7 +19,7 @@ class UserUpdate(BaseModel):
 
 
 class UserResponse(UserBase):
-    id: int
+    id: str
     roles: List[str] = Field(default_factory=lambda: ["user"])
 
     model_config = ConfigDict(from_attributes=True)
