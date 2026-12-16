@@ -1,5 +1,7 @@
 from fastapi import FastAPI
-from app
+
 app = FastAPI()
 
-app.include_router()
+@app.get('/root')
+def get_root():
+    return {"msg": "ok , here we go!"}
