@@ -1,16 +1,18 @@
 from pydantic import BaseModel
-from typing import Optional, List
+
 
 class Token(BaseModel):
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
 
+
 class TokenPayload(BaseModel):
-    sub: Optional[str] = None
-    exp: Optional[int] = None
-    roles: List[str] = []
-    
+    sub: str | None = None
+    exp: int | None = None
+    roles: list[str] = []
+
+
 class TokenData(BaseModel):
-    username: Optional[str] = None
-    roles: List[str] = ["user"]
+    username: str | None = None
+    roles: list[str] = ["user"]

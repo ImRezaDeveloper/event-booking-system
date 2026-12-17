@@ -30,6 +30,7 @@ pydantic_core==2.50.5
 python-jose==3.5.0
 python-multipart==0.0.34
 rsa==4.9.1
+ruff==0.17.7
 six==1.17.0
 SQLAlchemy==2.1.10
 starlette==1.10.0
