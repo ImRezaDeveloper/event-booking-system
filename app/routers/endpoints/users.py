@@ -11,6 +11,7 @@ from app.services.token import get_current_user
 from app.services.user import (
     create_user_service,
     delete_user_service,
+    get_admin_client_service,
     get_user_by_id_service,
     get_users,
     get_users_active_service,
@@ -35,13 +36,13 @@ async def list_users(db: AsyncSession = Depends(get_db)):
     return await get_users(db)
 
 
-@router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=UserResponse)
-async def get_user(
-    user_id: str,
-    db: AsyncSession = Depends(get_db),
-    get_current_usr: User = Depends(get_current_user),
-):
-    return await get_user_by_id_service(db, user_id, get_current_usr)
+# @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=UserResponse)
+# async def get_user(
+#     user_id: str,
+#     db: AsyncSession = Depends(get_db),
+#     get_current_usr: User = Depends(get_current_user),
+# ):
+#     return await get_user_by_id_service(db, user_id, get_current_usr)
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
@@ -50,7 +51,7 @@ async def create_user(user_create: UserCreate, db: AsyncSession = Depends(get_db
         db,
         username=user_create.username,
         email=user_create.email,
-        hashed_password=user_create.password,
+        hashed_password=user_create.hashed_password,
         role=user_create.roles[0],
     )
 
@@ -65,3 +66,8 @@ async def update_user(
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(user_id: UUID, db: AsyncSession = Depends(get_db)):
     await delete_user_service(user_id, db)
+
+
+@router.get('/{user_id}', status_code=status.HTTP_200_OK)
+async def get_admin_client(user_id: UUID, db: AsyncSession = Depends(get_db)):
+    return await get_admin_client_service(user_id, db)
