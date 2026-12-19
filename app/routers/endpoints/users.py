@@ -5,12 +5,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette import status
 
 from app.db.database import get_db
+from app.models.user import User
 from app.schema.user import UserCreate, UserResponse, UserUpdate
+from app.services.token import get_current_user
 from app.services.user import (
     create_user_service,
     delete_user_service,
     get_user_by_id_service,
     get_users,
+    get_users_active_service,
     update_user_service,
 )
 
@@ -22,14 +25,23 @@ router = APIRouter(
 )
 
 
+# @router.get('/', status_code=200)
+# async def get_active_users(db: AsyncSession = Depends(get_db)):
+#     return await get_users_active_service(db)
+
+
 @router.get("/", status_code=status.HTTP_200_OK, response_model=list[UserResponse])
 async def list_users(db: AsyncSession = Depends(get_db)):
     return await get_users(db)
 
 
 @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=UserResponse)
-async def get_user(user_id: str, db: AsyncSession = Depends(get_db)):
-    return await get_user_by_id_service(db, user_id)
+async def get_user(
+    user_id: str,
+    db: AsyncSession = Depends(get_db),
+    get_current_usr: User = Depends(get_current_user),
+):
+    return await get_user_by_id_service(db, user_id, get_current_usr)
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)

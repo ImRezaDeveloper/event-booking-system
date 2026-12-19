@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from pydantic import EmailStr
 from app.auth.utils import hash_password
 from app.models.user import Role, User
 from app.schema.user import UserUpdate
@@ -70,3 +70,17 @@ async def delete_user_id_db(user_id: UUID, db: AsyncSession) -> bool:
     result = await db.execute(delete(User).where(User.id == user_id))
     await db.commit()
     return result.rowcount > 0
+
+
+async def get_user_by_email_db(email: EmailStr, db: AsyncSession):
+
+    query = select(User).where(User.email == email)
+    result = await db.execute(query)
+    return result.scalar_one_or_none()
+
+
+async def get_users_active_db(db: AsyncSession):
+
+    query = select(User).where(User.is_active == True)
+    result = await db.execute(query)
+    return list(result.scalars().all())

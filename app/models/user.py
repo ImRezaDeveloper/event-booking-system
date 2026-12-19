@@ -2,7 +2,7 @@ import enum
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Enum, String, func
+from sqlalchemy import DateTime, Enum, String, func, BOOLEAN
 from sqlalchemy.orm import Mapped, declarative_base, mapped_column
 
 Base = declarative_base()
@@ -34,3 +34,5 @@ class User(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+    is_active: Mapped[bool] = mapped_column(default=True, nullable=True)

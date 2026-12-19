@@ -9,7 +9,7 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    password: str
+    hashed_password: str
     roles: list[str] = Field(default_factory=lambda: ["user"])
 
 
@@ -21,5 +21,5 @@ class UserUpdate(UserBase):
 class UserResponse(UserBase):
     id: UUID
     roles: list[str] = Field(default_factory=lambda: ["user"])
-
+    # is_acitve: bool
     model_config = ConfigDict(from_attributes=True)

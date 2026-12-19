@@ -8,6 +8,8 @@ from app.models.user import Role
 from app.repository.user import (
     create_user_db,
     delete_user_id_db,
+    get_users_active_db,
+    get_user_by_email_db,
     get_user_by_id_db,
     get_users_db,
     update_user_db,
@@ -19,7 +21,7 @@ async def get_users(db: AsyncSession):
     users = await get_users_db(db)
 
     if not users:
-        return {"there is no any user!"}
+        return "there is no any users"
 
     return users
 
@@ -30,6 +32,16 @@ async def get_user_by_id_service(db: AsyncSession, user_id: str):
 
     if not user:
         return {"user not found!"}
+
+    return user
+
+
+async def get_user_by_email_service(db: AsyncSession, email: str):
+
+    user = await get_user_by_email_db(email, db)
+
+    if not user:
+        return HTTPException(status_code=404, detail="email not found")
 
     return user
 
@@ -70,3 +82,13 @@ async def delete_user_service(user_id: UUID, db: AsyncSession) -> None:
         raise HTTPException(status_code=404, detail="User not found")
 
     await delete_user_id_db(user_id, db)
+
+
+async def get_users_active_service(db: AsyncSession):
+
+    users = await get_users_active_db(db)
+
+    if not users:
+        return HTTPException(status_code=404, detail="there is no users")
+
+    return users

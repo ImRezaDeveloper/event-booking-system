@@ -9,7 +9,7 @@ def hash_password(plain_password: str):
     # password_hash.verify(password, hash)
 
 
-def verify_password(password, plain_password: str):
+def verify_password(plain_password, hashed_password):
     password_hash = PasswordHash.recommended()
 
-    return password_hash.verify(password, plain_password)
+    return password_hash.verify(plain_password, hashed_password)

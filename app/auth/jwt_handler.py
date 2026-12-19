@@ -28,9 +28,6 @@ def create_access_token(
 
 
 def create_refresh_token(subject: str) -> str:
-    """
-    Create JWT refresh token
-    """
     expire = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode = {
         "sub": str(subject),
@@ -45,8 +42,5 @@ def create_refresh_token(subject: str) -> str:
 
 
 def decode_token(token: str) -> dict[str, Any]:
-    """
-    Decode JWT token
-    """
     payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     return payload
