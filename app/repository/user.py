@@ -78,11 +78,6 @@ async def get_user_by_email_db(email: EmailStr, db: AsyncSession):
     result = await db.execute(query)
     return result.scalar_one_or_none()
 
-async def get_admin_client_db(user_id: UUID, db: AsyncSession) -> bool:
-
-    query = select(User).where(User.id == user_id)
-    result = await db.execute(query)
-    return result.scalar_one_or_none()
 
 async def get_users_active_db(db: AsyncSession):
 

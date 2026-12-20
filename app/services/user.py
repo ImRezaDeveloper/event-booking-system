@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi.exceptions import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette import status
 
 from app.models.user import Role
 from app.repository.user import (
@@ -13,7 +14,6 @@ from app.repository.user import (
     get_user_by_id_db,
     get_users_db,
     update_user_db,
-    get_admin_client_db
 )
 from app.schema.user import UserUpdate
 
@@ -93,12 +93,3 @@ async def get_users_active_service(db: AsyncSession):
         return HTTPException(status_code=404, detail="there is no users")
 
     return users
-
-async def get_admin_client_service(user_id: UUID, db: AsyncSession):
-    
-    user = await get_admin_client_db(user_id, db)
-    
-    if user.role != "admin":
-        return "you are not admin"
-    
-    return user

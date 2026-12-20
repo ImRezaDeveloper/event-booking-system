@@ -13,7 +13,6 @@ class TokenPayload(BaseModel):
     roles: str | None = None
 
 
-
 class TokenData(BaseModel):
     username: str | None = None
     roles: list[str] = ["user"]

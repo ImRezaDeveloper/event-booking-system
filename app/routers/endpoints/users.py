@@ -6,12 +6,13 @@ from starlette import status
 
 from app.db.database import get_db
 from app.models.user import User
+from app.routers.dependencies import get_current_admin
 from app.schema.user import UserCreate, UserResponse, UserUpdate
 from app.services.token import get_current_user
 from app.services.user import (
     create_user_service,
     delete_user_service,
-    get_admin_client_service,
+    require_admin_service,
     get_user_by_id_service,
     get_users,
     get_users_active_service,
@@ -31,9 +32,14 @@ router = APIRouter(
 #     return await get_users_active_service(db)
 
 
-@router.get("/", status_code=status.HTTP_200_OK, response_model=list[UserResponse])
-async def list_users(db: AsyncSession = Depends(get_db)):
-    return await get_users(db)
+@router.get("/", status_code=status.HTTP_200_OK, response_model=UserResponse)
+async def get_admin_client(admin: User = Depends(get_current_admin)):
+    return admin
+
+
+# @router.get("/", status_code=status.HTTP_200_OK, response_model=list[UserResponse])
+# async def list_users(db: AsyncSession = Depends(get_db)):
+#     return await get_users(db)
 
 
 # @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=UserResponse)
@@ -58,7 +64,10 @@ async def create_user(user_create: UserCreate, db: AsyncSession = Depends(get_db
 
 @router.patch("/{user_id}", status_code=status.HTTP_201_CREATED)
 async def update_user(
-    user_update: UserUpdate, user_id: str, db: AsyncSession = Depends(get_db)
+    user_update: UserUpdate,
+    user_id: str,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_current_admin),
 ):
     return await update_user_service(db, user_update, user_id)
 
@@ -66,8 +75,3 @@ async def update_user(
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(user_id: UUID, db: AsyncSession = Depends(get_db)):
     await delete_user_service(user_id, db)
-
-
-@router.get('/{user_id}', status_code=status.HTTP_200_OK)
-async def get_admin_client(user_id: UUID, db: AsyncSession = Depends(get_db)):
-    return await get_admin_client_service(user_id, db)

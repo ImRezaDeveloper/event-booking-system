@@ -24,5 +24,7 @@ async def login_for_access_token(
 
 
 @router.get("/users", status_code=200, response_model=UserResponse)
-async def read_current_user(email: User = Depends(get_current_user), user: AsyncSession = Depends(get_db)):
+async def read_current_user(
+    email: User = Depends(get_current_user), user: AsyncSession = Depends(get_db)
+):
     return await get_user_by_email_service(user, email)
