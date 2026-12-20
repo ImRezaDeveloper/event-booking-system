@@ -6,18 +6,17 @@ from starlette import status
 
 from app.db.database import get_db
 from app.models.user import User
-from app.routers.dependencies import get_current_admin
 from app.schema.user import UserCreate, UserResponse, UserUpdate
 from app.services.token import get_current_user
 from app.services.user import (
     create_user_service,
     delete_user_service,
-    require_admin_service,
     get_user_by_id_service,
     get_users,
     get_users_active_service,
     update_user_service,
 )
+from app.routers.dependencies import require_admin_service
 
 router = APIRouter(
     prefix="/users",
@@ -33,7 +32,7 @@ router = APIRouter(
 
 
 @router.get("/", status_code=status.HTTP_200_OK, response_model=UserResponse)
-async def get_admin_client(admin: User = Depends(get_current_admin)):
+async def get_admin_client(admin: User = Depends(require_admin_service)):
     return admin
 
 
@@ -67,11 +66,16 @@ async def update_user(
     user_update: UserUpdate,
     user_id: str,
     db: AsyncSession = Depends(get_db),
-    admin: User = Depends(get_current_admin),
+    admin: User = Depends(require_admin_service),
 ):
     return await update_user_service(db, user_update, user_id)
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(user_id: UUID, db: AsyncSession = Depends(get_db)):
+async def delete_user(
+    user_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    get_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin_service),
+):
     await delete_user_service(user_id, db)

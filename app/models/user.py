@@ -4,8 +4,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import DateTime, Enum, String, func, BOOLEAN
 from sqlalchemy.orm import Mapped, declarative_base, mapped_column
-
-Base = declarative_base()
+from app.db.database import Base
 
 
 class Role(str, enum.Enum):
@@ -35,4 +34,4 @@ class User(Base):
         nullable=False,
     )
 
-    is_active: Mapped[bool] = mapped_column(default=True, nullable=True)
+    is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
