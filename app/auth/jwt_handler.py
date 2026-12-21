@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from jose import jwt
-
 from app.core.config import settings
 
 
@@ -36,7 +35,7 @@ def create_refresh_token(subject: str) -> str:
         "token_type": "refresh",
     }
     encoded_jwt = jwt.encode(
-        to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM
+        to_encode, settings.REFRESH_SECRET_KEY, algorithm=settings.ALGORITHM
     )
     return encoded_jwt
 

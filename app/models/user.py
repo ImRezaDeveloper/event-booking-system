@@ -3,7 +3,7 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import DateTime, Enum, String, func, BOOLEAN
-from sqlalchemy.orm import Mapped, declarative_base, mapped_column
+from sqlalchemy.orm import Mapped, declarative_base, mapped_column, relationship
 from app.db.database import Base
 
 
@@ -35,3 +35,7 @@ class User(Base):
     )
 
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
+
+    refresh_tokens: Mapped["RefreshToken"] = relationship(
+        "RefreshToken", back_populates="user"
+    )

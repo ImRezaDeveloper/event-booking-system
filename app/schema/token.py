@@ -16,3 +16,7 @@ class TokenPayload(BaseModel):
 class TokenData(BaseModel):
     username: str | None = None
     roles: list[str] = ["user"]
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str

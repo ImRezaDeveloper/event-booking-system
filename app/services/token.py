@@ -1,22 +1,33 @@
+import hashlib
 from datetime import datetime, timedelta
-from uuid import UUID
+from uuid import UUID, uuid4
 import logging
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from jose import JWTError
+from jose import JWTError, jwt
 from pydantic import ValidationError
+from sqlalchemy import select
 from starlette import status
 from app.auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from app.core.config import settings
-
+from dotenv import load_dotenv
+import os
 from app.db.database import get_db
-from app.schema.token import TokenPayload
+from app.models.token import RefreshToken
+from app.models.user import User
+from app.repository.token import get_token_db, create_refresh_token_db
+from app.schema.token import TokenPayload, RefreshRequest
 from app.services.user import get_user_by_email_service, get_user_by_id_service
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.utils import verify_password
 
+load_dotenv()
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/login")
 logger = logging.getLogger(__name__)
+
+REFRESH_KEY = os.getenv("REFRESH_SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM")
 
 
 async def generate_token(db: AsyncSession, form_data: OAuth2PasswordRequestForm):
@@ -45,10 +56,22 @@ async def generate_token(db: AsyncSession, form_data: OAuth2PasswordRequestForm)
         expires_delta=access_token_expires,
     )
     refresh_token = create_refresh_token(subject=user.email)
+    token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+    family_id = str(uuid4())
+    expires_at = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+
+    refresh_token_db = await create_refresh_token_db(
+        token_hash=token_hash,
+        user_id=user.id,
+        family_id=family_id,
+        expires_at=expires_at,
+        db=db,
+    )
 
     return {
         "access_token": access_token,
         "refresh_token": refresh_token,
+        "refresh_token_db": refresh_token_db,
         "token_type": "bearer",
     }
 
@@ -71,3 +94,37 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+
+async def refresh_token_service(data: RefreshRequest, db: AsyncSession):
+    try:
+        payload = jwt.decode(data.refresh_token, REFRESH_KEY, algorithms=[ALGORITHM])
+        email = payload.get("sub")
+    except JWTError as e:
+        print("JWT ERROR:", repr(e))
+        raise HTTPException(status_code=403, detail="Invalid refresh token")
+
+    token_in_db = await get_token_db(data.refresh_token, db)
+    if not token_in_db:
+        raise HTTPException(status_code=403, detail="Refresh token not found")
+
+    result = await db.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    await db.delete(token_in_db)
+
+    family_id = str(uuid4())
+    expires_at = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+
+    new_refresh_token = create_refresh_token(subject=user.email)
+    await create_refresh_token_db(token_hash=new_refresh_token, family_id=family_id, expires_at=expires_at, user_id=user.id, db=db)
+
+    new_access_token = create_access_token(subject=user.email, roles=user.role)
+
+    return {
+        "access_token": new_access_token,
+        "refresh_token": new_refresh_token,
+        "token_type": "bearer",
+    }

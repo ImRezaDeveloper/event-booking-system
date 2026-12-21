@@ -18,7 +18,7 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 print("TABLES: ", target_metadata.tables.keys())
-g
+
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")

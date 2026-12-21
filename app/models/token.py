@@ -20,15 +20,11 @@ class RefreshToken(Base):
         String(255), unique=True, nullable=False, index=True
     )
 
-    family_id: Mapped[str] = mapped_column(
-        String(255), nullable=False, index=True
-    )
+    family_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
 
     expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     consumed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     user: Mapped["User"] = relationship("User", back_populates="refresh_tokens")
