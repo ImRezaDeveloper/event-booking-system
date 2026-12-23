@@ -15,7 +15,7 @@ import os
 from app.db.database import get_db
 from app.models.token import RefreshToken
 from app.models.user import User
-from app.repository.token import get_token_db, create_refresh_token_db
+from app.repository.token import get_token_db, create_refresh_token_db, revoke_family_db
 from app.schema.token import TokenPayload, RefreshRequest
 from app.services.user import get_user_by_email_service, get_user_by_id_service
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -104,22 +104,42 @@ async def refresh_token_service(data: RefreshRequest, db: AsyncSession):
         print("JWT ERROR:", repr(e))
         raise HTTPException(status_code=403, detail="Invalid refresh token")
 
+    # important
     token_in_db = await get_token_db(data.refresh_token, db)
+
     if not token_in_db:
         raise HTTPException(status_code=403, detail="Refresh token not found")
 
+    # check exist user
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    await db.delete(token_in_db)
+    if token_in_db.consumed_at is not None:
+        await revoke_family_db(token_in_db.family_id, db)
+        raise HTTPException(403, "Refresh token reuse detected")
 
-    family_id = str(uuid4())
-    expires_at = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+    if token_in_db.revoked_at is not None:
+        raise HTTPException(403, "Refresh token revoked")
+
+    if token_in_db.expires_at < datetime.utcnow():
+        raise HTTPException(403, "Refresh token expired")
+
+    # set consumed for old token or previous token
+    token_in_db.consumed_at = datetime.utcnow()
 
     new_refresh_token = create_refresh_token(subject=user.email)
-    await create_refresh_token_db(token_hash=new_refresh_token, family_id=family_id, expires_at=expires_at, user_id=user.id, db=db)
+    new_token_hash = hashlib.sha256(new_refresh_token.encode()).hexdigest()
+    expires_at = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+
+    await create_refresh_token_db(
+        token_hash=new_token_hash,
+        family_id=token_in_db.family_id,
+        expires_at=expires_at,
+        user_id=user.id,
+        db=db,
+    )
 
     new_access_token = create_access_token(subject=user.email, roles=user.role)
 

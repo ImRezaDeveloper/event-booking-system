@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 import hashlib
 
@@ -36,3 +36,14 @@ async def create_refresh_token_db(
     await db.commit()
     await db.refresh(new_token)
     return new_token
+
+
+async def revoke_family_db(family_id: str, db: AsyncSession):
+    query = (
+        update(RefreshToken)
+        .where(RefreshToken.family_id == family_id)
+        .where(RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=datetime.utcnow())
+    )
+    await db.execute(query)
+    await db.commit()
