@@ -7,6 +7,7 @@ import hashlib
 
 from app.auth.jwt_handler import create_refresh_token
 from app.models.token import RefreshToken
+from app.schema.token import RefreshRequest
 
 
 async def get_token_db(token: str, db: AsyncSession):

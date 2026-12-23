@@ -15,7 +15,7 @@ import os
 from app.db.database import get_db
 from app.models.token import RefreshToken
 from app.models.user import User
-from app.repository.token import get_token_db, create_refresh_token_db, revoke_family_db
+from app.repository.token import get_token_db, create_refresh_token_db, revoke_family_db, revoke_token_db
 from app.schema.token import TokenPayload, RefreshRequest
 from app.services.user import get_user_by_email_service, get_user_by_id_service
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -148,3 +148,38 @@ async def refresh_token_service(data: RefreshRequest, db: AsyncSession):
         "refresh_token": new_refresh_token,
         "token_type": "bearer",
     }
+
+
+async def logout_service(token: RefreshRequest, db: AsyncSession):
+    logger.info("Logout attempt started")
+
+    try:
+        payload = jwt.decode(token.refresh_token, REFRESH_KEY, algorithms=[ALGORITHM])
+        email = payload.get("sub")
+    except JWTError as e:
+        logger.warning("Logout failed: invalid refresh token | error=%s", repr(e))
+        raise HTTPException(status_code=403, detail="Invalid refresh token")
+
+    token_in_db = await get_token_db(token.refresh_token, db)
+
+    if not token_in_db:
+        logger.warning("Logout failed: refresh token not found | email=%s", email)
+        raise HTTPException(status_code=403, detail="Refresh token not found")
+
+    # check exist user
+    result = await db.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+    if not user:
+        logger.warning("Logout failed: user not found | email=%s", email)
+        raise HTTPException(status_code=404, detail="User not found")
+
+    logger.info(
+        "Logout success: revoking token family | user_id=%s email=%s family_id=%s",
+        user.id,
+        user.email,
+        token_in_db.family_id,
+    )
+
+    await revoke_family_db(token_in_db.family_id, db)
+
+    return {"detail": "Token revoked successfully"}
