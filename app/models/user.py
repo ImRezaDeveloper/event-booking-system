@@ -8,9 +8,9 @@ from app.db.database import Base
 
 
 class Role(str, enum.Enum):
-    ADMIN = "admin"
-    MODERATOR = "moderator"
-    USER = "user"
+    ADMIN = "ADMIN"
+    MODERATOR = "MODERATOR"
+    USER = "USER"
 
 
 class User(Base):

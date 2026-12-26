@@ -32,8 +32,8 @@ router = APIRouter(
 
 
 @router.get("/admin", status_code=status.HTTP_200_OK, response_model=UserResponse)
-async def get_admin_client(admin: User = Depends(require_admin_service)):
-    return admin
+async def get_admin_client(user: User = Depends(require_admin_service)):
+    return user
 
 
 # @router.get("/", status_code=status.HTTP_200_OK, response_model=list[UserResponse])

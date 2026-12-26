@@ -19,11 +19,11 @@ async def create_test_user(db_session):
     return user
 
 
-async def get_user(db_session):
-
-    query = select(User).where(User.role == Role.USER)
-    result = await db_session.execute(query)
-    return result.scalar_one_or_none()
+# async def get_user(db_session):
+#
+#     query = select(User).where(User.role == Role.USER)
+#     result = await db_session.execute(query)
+#     return result.scalar_one_or_none()
 
     # async def test_login_success(client, db_session):
     #     await create_test_user(db_session)
@@ -72,14 +72,13 @@ async def get_token(client, email, password):
     response = await client.post('api/v1/auth/login', data={"username": email, "password": password})
 
     assert response.status_code == 200
-    assert response.json()['access_token']
+    return response.json()['access_token']
 
 
 async def test_admin_access_success(client, db_session):
 
-    admin = await create_test_user(db_session)
+    await create_test_user(db_session)
     token = await get_token(client, "reza@gmail.com", "testpass")
 
-    response = await client.get(f"users/admin?user_id={admin.id}", headers={"Authorization": f"Bearer {token}"})
-
+    response = await client.get(f"/users/admin", headers={"Authorization": f"Bearer invalid.token.here"})
     assert response.status_code == 200

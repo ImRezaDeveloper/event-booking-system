@@ -76,25 +76,24 @@ async def generate_token(db: AsyncSession, form_data: OAuth2PasswordRequestForm)
     }
 
 
-def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db),
+) -> User:
     try:
         payload = decode_token(token)
         token_data = TokenPayload(**payload)
-        if datetime.fromtimestamp(token_data.exp) < datetime.now():
-            logger.warning("Token Expired | reason=%s", repr(e))
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Token expired",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        return token_data.sub
+        if token_data.exp is None or datetime.fromtimestamp(token_data.exp) < datetime.now():
+            raise HTTPException(401, "Token expired")
     except (JWTError, ValidationError):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise HTTPException(403, "Could not validate credentials")
 
+    user = await get_user_by_email_service(db, token_data.sub)
+    if not user:
+        raise HTTPException(401, "User not found")
+    if not user.is_active:
+        raise HTTPException(400, "Inactive user")
+    return user  # ← شیء User
 
 async def refresh_token_service(data: RefreshRequest, db: AsyncSession):
     try:
