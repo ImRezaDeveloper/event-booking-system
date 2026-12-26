@@ -31,7 +31,7 @@ router = APIRouter(
 #     return await get_users_active_service(db)
 
 
-@router.get("/", status_code=status.HTTP_200_OK, response_model=UserResponse)
+@router.get("/admin", status_code=status.HTTP_200_OK, response_model=UserResponse)
 async def get_admin_client(admin: User = Depends(require_admin_service)):
     return admin
 

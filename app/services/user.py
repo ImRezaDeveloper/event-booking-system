@@ -42,7 +42,7 @@ async def get_user_by_email_service(db: AsyncSession, email: str):
     user = await get_user_by_email_db(email, db)
 
     if not user:
-        return HTTPException(status_code=404, detail="email not found")
+        raise HTTPException(status_code=404, detail="email not found")
 
     return user
 

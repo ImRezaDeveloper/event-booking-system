@@ -32,6 +32,6 @@ async def read_current_user(
     return await get_user_by_email_service(user, email)
 
 
-@router.post('/logout', status_code=status.HTTP_200_OK)
+@router.post("/logout", status_code=status.HTTP_200_OK)
 async def logout(token: RefreshRequest, db: AsyncSession = Depends(get_db)):
     return await logout_service(token, db)

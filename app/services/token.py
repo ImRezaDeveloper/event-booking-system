@@ -15,7 +15,7 @@ import os
 from app.db.database import get_db
 from app.models.token import RefreshToken
 from app.models.user import User
-from app.repository.token import get_token_db, create_refresh_token_db, revoke_family_db, revoke_token_db
+from app.repository.token import get_token_db, create_refresh_token_db, revoke_family_db
 from app.schema.token import TokenPayload, RefreshRequest
 from app.services.user import get_user_by_email_service, get_user_by_id_service
 from sqlalchemy.ext.asyncio import AsyncSession
