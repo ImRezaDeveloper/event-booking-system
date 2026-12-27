@@ -8,7 +8,11 @@ from jose import JWTError, jwt
 from pydantic import ValidationError
 from sqlalchemy import select
 from starlette import status
-from app.auth.jwt_handler import create_access_token, create_refresh_token, decode_token
+from app.auth.jwt_handler import (
+    create_access_token,
+    create_refresh_token,
+    decode_token_test,
+)
 from app.core.config import settings
 from dotenv import load_dotenv
 import os
@@ -81,9 +85,14 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     try:
-        payload = decode_token(token)
+        # payload = decode_token(token)
+        # only for testing
+        payload = decode_token_test(token)
         token_data = TokenPayload(**payload)
-        if token_data.exp is None or datetime.fromtimestamp(token_data.exp) < datetime.now():
+        if (
+            token_data.exp is None
+            or datetime.fromtimestamp(token_data.exp) < datetime.now()
+        ):
             raise HTTPException(401, "Token expired")
     except (JWTError, ValidationError):
         raise HTTPException(403, "Could not validate credentials")
@@ -93,7 +102,8 @@ async def get_current_user(
         raise HTTPException(401, "User not found")
     if not user.is_active:
         raise HTTPException(400, "Inactive user")
-    return user  # ← شیء User
+    return user
+
 
 async def refresh_token_service(data: RefreshRequest, db: AsyncSession):
     try:

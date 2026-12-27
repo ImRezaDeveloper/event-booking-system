@@ -2,6 +2,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.models.user import Role
+
 
 class UserBase(BaseModel):
     username: str
@@ -20,6 +22,6 @@ class UserUpdate(UserBase):
 
 class UserResponse(UserBase):
     id: UUID
-    roles: list[str] = Field(default_factory=lambda: ["user"])
-    # is_acitve: bool
+    role: Role
+    is_active: bool
     model_config = ConfigDict(from_attributes=True)

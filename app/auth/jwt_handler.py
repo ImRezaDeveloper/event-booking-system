@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -32,6 +33,7 @@ def create_refresh_token(subject: str) -> str:
         "sub": str(subject),
         "exp": expire,
         "iat": datetime.utcnow(),
+        "jti": str(uuid.uuid4()),
         "token_type": "refresh",
     }
     encoded_jwt = jwt.encode(
@@ -40,6 +42,16 @@ def create_refresh_token(subject: str) -> str:
     return encoded_jwt
 
 
-def decode_token(token: str) -> dict[str, Any]:
-    payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+# def decode_token(token: str) -> dict[str, Any]:
+#     payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+#     return payload
+
+
+def decode_token_test(token: str) -> dict[str, Any]:
+    payload = jwt.decode(
+        token,
+        settings.SECRET_KEY,
+        algorithms=[settings.ALGORITHM],
+        options={"verify_exp": False},
+    )
     return payload

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 router = APIRouter(prefix="/tokens", tags=["tokens"])
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/refresh_token", status_code=status.HTTP_201_CREATED)
 async def generate_refresh_token(
     data: RefreshRequest, db: AsyncSession = Depends(get_db)
 ):

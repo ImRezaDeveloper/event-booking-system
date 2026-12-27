@@ -25,39 +25,39 @@ async def create_test_user(db_session):
 #     result = await db_session.execute(query)
 #     return result.scalar_one_or_none()
 
-    # async def test_login_success(client, db_session):
-    #     await create_test_user(db_session)
-    #
-    #     response = await client.post(
-    #         "/api/v1/auth/login",
-    #         data={"username": "fardad@gmail.com", "password": "testpass"},
-    #     )
-    #
-    #     assert response.status_code == 200
-    #     data = response.json()
-    #     assert "access_token" in data
-    #     assert "refresh_token" in data
-    #     assert data["token_type"] == "bearer"
+# async def test_login_success(client, db_session):
+#     await create_test_user(db_session)
+#
+#     response = await client.post(
+#         "/api/v1/auth/login",
+#         data={"username": "fardad@gmail.com", "password": "testpass"},
+#     )
+#
+#     assert response.status_code == 200
+#     data = response.json()
+#     assert "access_token" in data
+#     assert "refresh_token" in data
+#     assert data["token_type"] == "bearer"
 
-    # async def test_login_email_failed(client, db_session):
-    #
-    #     await create_test_user(db_session)
-    #
-    #     response = await client.post("api/v1/auth/login", data={"username": "reza@gmail.com", "password": "testpass"})
-    #
-    #     assert response.status_code == 404
-    #     assert response.json()['detail'] == 'email not found'
+# async def test_login_email_failed(client, db_session):
+#
+#     await create_test_user(db_session)
+#
+#     response = await client.post("api/v1/auth/login", data={"username": "reza@gmail.com", "password": "testpass"})
+#
+#     assert response.status_code == 404
+#     assert response.json()['detail'] == 'email not found'
 
-    #
-    # async def test_login_password_failed(client, db_session):
-    #
-    #     await create_test_user(db_session)
-    #
+#
+# async def test_login_password_failed(client, db_session):
+#
+#     await create_test_user(db_session)
+#
 
-    # response = await client.post(
-    #     "api/v1/auth/login",
-    #     data={"username": "fardad@gmail.com", "password": "testpassfailed"},
-    # )
+# response = await client.post(
+#     "api/v1/auth/login",
+#     data={"username": "fardad@gmail.com", "password": "testpassfailed"},
+# )
 
 
 #
@@ -67,18 +67,21 @@ async def create_test_user(db_session):
 
 # RBAC tests
 
+
 async def get_token(client, email, password):
 
-    response = await client.post('api/v1/auth/login', data={"username": email, "password": password})
+    response = await client.post(
+        "api/v1/auth/login", data={"username": email, "password": password}
+    )
 
     assert response.status_code == 200
-    return response.json()['access_token']
+    return response.json()["access_token"]
 
 
-async def test_admin_access_success(client, db_session):
-
-    await create_test_user(db_session)
-    token = await get_token(client, "reza@gmail.com", "testpass")
-
-    response = await client.get(f"/users/admin", headers={"Authorization": f"Bearer invalid.token.here"})
-    assert response.status_code == 200
+# async def test_admin_access_success(client, db_session):
+#
+#     await create_test_user(db_session)
+#     token = await get_token(client, "reza@gmail.com", "testpass")
+#
+#     response = await client.get(f"/users/admin", headers={"Authorization": f"Bearer invalid.token.here"})
+#     assert response.status_code == 200

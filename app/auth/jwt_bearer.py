@@ -2,34 +2,38 @@ from datetime import datetime
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import jwt, JWTError
+from jose import jwt, JWTError, ExpiredSignatureError
 from pydantic import ValidationError
 from typing import Optional, List
-from app.models import TokenPayload
 from app.core.config import settings
-from app.auth.jwt_handler import decode_token
+
+# from app.auth.jwt_handler import decode_token, decode_token_test
+from app.schema.token import TokenPayload
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/login")
 
 
-def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
-    try:
-        payload = decode_token(token)
-        token_data = TokenPayload(**payload)
-        # Check token expiration
-        if datetime.fromtimestamp(token_data.exp) < datetime.now():
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Token expired",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        return token_data.sub
-    except (JWTError, ValidationError):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+# async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
+#     try:
+#         # payload = decode_token(token)
+#         # test
+#         payload = decode_token_test(token)
+#
+#         token_data = TokenPayload(**payload)
+#
+#         if token_data.exp is None or datetime.fromtimestamp(token_data.exp) < datetime.now():
+#             raise HTTPException(
+#                 status_code=status.HTTP_401_UNAUTHORIZED,
+#                 detail="Token expired",
+#                 headers={"WWW-Authenticate": "Bearer"},
+#             )
+#         return token_data.sub
+#     except (JWTError, ValidationError):
+#         raise HTTPException(
+#             status_code=status.HTTP_403_FORBIDDEN,
+#             detail="Could not validate credentials",
+#             headers={"WWW-Authenticate": "Bearer"},
+#         )
 
 
 # def get_current_user_with_roles(required_roles: Optional[List[str]] = None) -> callable:
