@@ -85,3 +85,26 @@ async def get_token(client, email, password):
 #
 #     response = await client.get(f"/users/admin", headers={"Authorization": f"Bearer invalid.token.here"})
 #     assert response.status_code == 200
+
+# test exist email
+
+# async def test_register_duplicate_email(client, db_session):
+#     await create_test_user(db_session)
+#
+#     response = await client.post(
+#         "/users/",
+#         json={
+#             "username": "reza2",
+#             "email": "reza@gmail.com",
+#             "hashed_password": hash_password("testpass2"),
+#             "roles": ['USER'],
+#         },
+#     )
+#
+#     assert response.status_code in (400, 409)
+#     assert response.json()['detail'] == "Email already registered"
+
+
+async def test_access_without_token(client):
+    response = await client.get("/users/admin")
+    assert response.status_code == 401

@@ -84,3 +84,9 @@ async def get_users_active_db(db: AsyncSession):
     query = select(User).where(User.is_active == True)
     result = await db.execute(query)
     return list(result.scalars().all())
+
+
+async def check_email_exists_db(email: str, db: AsyncSession) -> bool:
+    query = select(User).where(User.email == email)
+    result = await db.execute(query)
+    return result.scalar_one_or_none() is not None

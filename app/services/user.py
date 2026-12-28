@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi.exceptions import HTTPException
+from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette import status
 
@@ -13,7 +14,7 @@ from app.repository.user import (
     get_user_by_email_db,
     get_user_by_id_db,
     get_users_db,
-    update_user_db,
+    update_user_db, check_email_exists_db,
 )
 from app.schema.user import UserUpdate
 
@@ -54,6 +55,15 @@ async def create_user_service(
     hashed_password: str,
     role: Annotated[str, Role == None] = None,
 ):
+
+    # check exist email
+    email_exists = await check_email_exists_db(email, db)
+    if email_exists:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered",
+        )
+
     new_user = await create_user_db(
         username=username,
         email=email,

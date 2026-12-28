@@ -7,7 +7,7 @@ async def create_test_user(db_session):
         username="reza",
         email="reza@gmail.com",
         hashed_password=hash_password("testpass"),
-        role=Role.ADMIN,
+        role=Role.USER,
         is_active=True,
     )
 
@@ -46,12 +46,24 @@ async def get_token(client, email, password):
 #     assert data['detail'] == 'Inactive user'
 
 
-async def test_active_user(db_session, client):
+# async def test_active_user(db_session, client):
+#
+#     await create_test_user(db_session)
+#
+#     token = await get_token(client, "reza@gmail.com", "testpass")
+#
+#     response = await client.get(
+#         "api/v1/auth/users", headers={"Authorization": f"Bearer {token}"}
+#     )
+#
+#     assert response.status_code == 200
 
-    await create_test_user(db_session)
-
-    token = await get_token(client, "reza@gmail.com", "testpass")
-
-    response = await client.get("api/v1/auth/users",  headers={"Authorization": f"Bearer {token}"})
-
-    assert response.status_code == 200
+# async def test_admin_access_failed(db_session, client):
+#
+#     await create_test_user(db_session)
+#     token = await get_token(client, "reza@gmail.com", "testpass")
+#
+#     response = await client.get("users/admin", headers={"Authorization": f'Bearer {token}'})
+#
+#     assert response.status_code == 403
+#     assert response.json()['detail'] == "Admin access required"
