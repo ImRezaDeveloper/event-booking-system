@@ -39,3 +39,7 @@ class User(Base):
     refresh_tokens: Mapped["RefreshToken"] = relationship(
         "RefreshToken", back_populates="user"
     )
+
+    bookings: Mapped[list["Booking"]] = relationship(
+        "Booking", back_populates="user", cascade="all, delete-orphan"
+    )

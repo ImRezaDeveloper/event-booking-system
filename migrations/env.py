@@ -8,6 +8,8 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from app.db.database import Base
 from app.models.user import User
 from app.models.token import RefreshToken
+from app.models.event import Event, EventStatus
+from app.models.booking import Booking, BookingStatus
 
 
 # this is the Alembic Config object, which provides
