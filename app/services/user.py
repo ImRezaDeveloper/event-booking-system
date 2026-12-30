@@ -14,7 +14,8 @@ from app.repository.user import (
     get_user_by_email_db,
     get_user_by_id_db,
     get_users_db,
-    update_user_db, check_email_exists_db,
+    update_user_db,
+    check_email_exists_db,
 )
 from app.schema.user import UserUpdate
 

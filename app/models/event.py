@@ -11,7 +11,7 @@ from app.db.database import Base
 
 
 class EventStatus(str, enum.Enum):
-    DRAFT = "draft" # particular for admin
+    DRAFT = "draft"  # particular for admin
     PUBLISHED = "published"
     CANCELLED = "cancelled"
     COMPLETED = "completed"
@@ -26,7 +26,11 @@ class Event(Base):
     capacity: Mapped[int] = mapped_column(Integer, nullable=False)
     place: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[EventStatus] = mapped_column(
-        Enum(EventStatus, name="event_status"),
+        Enum(
+            EventStatus,
+            name="event_status",
+            values_callable=lambda enum_cls: [e.value for e in enum_cls],
+        ),
         nullable=False,
         default=EventStatus.DRAFT,
         index=True,
