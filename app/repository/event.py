@@ -49,13 +49,8 @@ class EventRepository:
             return None
 
         update_data = event_update.model_dump(exclude_unset=True)
-
-        new_start_at = update_data.get("start_at", event_update.start_at)
-        new_end_at = update_data.get("end_at", event_update.end_at)
-
-        if new_end_at <= new_start_at:
-            raise ValueError("Invalid event date range")
-
+        print("REPOSITORY FIELDS:", event_update.model_fields_set)
+        print("REPOSITORY DATA:", update_data)
         for field, value in update_data.items():
             setattr(event, field, value)
 

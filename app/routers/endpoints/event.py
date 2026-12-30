@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
@@ -15,11 +15,8 @@ from app.schema.event import (
 router = APIRouter(prefix="/events", tags=["Events"])
 
 
-def get_event_service(
-    db: AsyncSession = Depends(get_db),
-) -> EventService:
-    repository = EventRepository(db)
-    return EventService(repository)
+def get_event_service(db: AsyncSession = Depends(get_db)) -> EventService:
+    return EventService(EventRepository(db))
 
 
 # 1. Create Event
@@ -67,7 +64,6 @@ async def get_events(
 # 4. Update Event
 @router.patch(
     "/{event_id}",
-    response_model=EventResponse,
 )
 async def update_event(
     event_id: UUID,
@@ -75,8 +71,7 @@ async def update_event(
     service: EventService = Depends(get_event_service),
 ):
     try:
-        updated_event = await service.update_event(event_id, event_data)
-        return EventResponse.model_validate(updated_event)
+        return await service.update_event(event_id, event_data)
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND
