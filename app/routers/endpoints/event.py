@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
+from app.models.user import User
 from app.repository.event import EventRepository
+from app.routers.dependencies import require_admin_service
 from app.services.event import EventService
 from app.schema.event import (
     EventCreate,
@@ -28,6 +30,7 @@ def get_event_service(db: AsyncSession = Depends(get_db)) -> EventService:
 async def create_event(
     event_data: EventCreate,
     service: EventService = Depends(get_event_service),
+    admin: User = Depends(require_admin_service),
 ):
     return await service.create_event(event_data)
 
@@ -69,6 +72,7 @@ async def update_event(
     event_id: UUID,
     event_data: EventUpdate,
     service: EventService = Depends(get_event_service),
+    admin: User = Depends(require_admin_service),
 ):
     try:
         return await service.update_event(event_id, event_data)
@@ -89,6 +93,7 @@ async def update_event(
 async def delete_event(
     event_id: UUID,
     service: EventService = Depends(get_event_service),
+    admin: User = Depends(require_admin_service),
 ):
     try:
         await service.delete_event(event_id)

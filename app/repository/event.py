@@ -49,14 +49,11 @@ class EventRepository:
             return None
 
         update_data = event_update.model_dump(exclude_unset=True)
-        print("REPOSITORY FIELDS:", event_update.model_fields_set)
-        print("REPOSITORY DATA:", update_data)
         for field, value in update_data.items():
             setattr(event, field, value)
 
         await self.db.commit()
         await self.db.refresh(event)
-        print("AFTER UPDATE:", event.title, event.price, event.capacity, event.start_at, event.end_at, event.status)
         return event
 
     # 4. Delete Event
