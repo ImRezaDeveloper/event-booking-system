@@ -40,13 +40,7 @@ class EventUpdate(BaseModel):
     end_at: datetime | None = None
     status: EventStatus | None = None
 
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "price": 250
-            }
-        }
-    )
+    model_config = ConfigDict(json_schema_extra={"example": {"price": 250}})
 
 
 class EventResponse(EventBase):

@@ -15,10 +15,7 @@ class EventRepository:
 
     # 1. Create Event
     async def create(self, event_data: EventCreate) -> Event:
-        event = Event(
-            **event_data.model_dump(),
-            status=EventStatus.DRAFT
-        )
+        event = Event(**event_data.model_dump(), status=EventStatus.DRAFT)
 
         self.db.add(event)
         await self.db.commit()
@@ -27,19 +24,15 @@ class EventRepository:
         return event
 
     # 2. Get Specific Event
-    async def get_by_id(self, event_id: UUID) -> Event | None:
+    async def get_by_id(self, event_id: UUID):
         stmt = select(Event).where(Event.id == event_id)
-
         result = await self.db.execute(stmt)
-
         return result.scalar_one_or_none()
 
     # 3. Get All Events
     async def get_all(self) -> list[Event]:
         stmt = select(Event).order_by(Event.start_at.desc())
-
         result = await self.db.execute(stmt)
-
         return list(result.scalars().all())
 
     async def update(self, event_id: UUID, event_update: EventUpdate):

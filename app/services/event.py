@@ -65,7 +65,7 @@ class EventService:
         return updated
 
     # 5. Delete Event
-    async def delete_event(self, event_id: UUID) -> None:
+    async def delete_event(self, event_id: UUID):
         logger.info("Delete event requested | event_id=%s", event_id)
         event = await self.repository.get_by_id(event_id)
 
@@ -73,5 +73,5 @@ class EventService:
             logger.warning("Delete failed: event not found | event_id=%s", event_id)
             raise ValueError("Event not found")
 
-        await self.repository.delete(event)
+        await self.repository.delete(event.id)
         logger.info("Event deleted | event_id=%s title=%s", event_id, event.title)
